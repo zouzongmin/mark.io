@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>天赋自测 - 发现你的十大天赋能力</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<style>
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+}
+
+body {
+font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+min-height: 100vh;
+padding: 20px;
+line-height: 1.6;
+}
+
+.container {
+max-width: 800px;
+margin: 0 auto;
+background: white;
+border-radius: 20px;
+padding: 40px;
+box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+h1 {
+text-align: center;
+color: #333;
+font-size: 32px;
+margin-bottom: 10px;
+}
+
+.subtitle {
+text-align: center;
+color: #059669;
+font-size: 14px;
+letter-spacing: 2px;
+margin-bottom: 30px;
+}
+
+.intro {
+background: #f0fdf4;
+padding: 20px;
+border-radius: 12px;
+margin-bottom: 30px;
+color: #666;
+text-align: center;
+line-height: 1.8;
+}
+
+.progress-bar {
+width: 100%;
+height: 8px;
+background: #e5e7eb;
+border-radius: 4px;
+margin-bottom: 20px;
+overflow: hidden;
+}
+
+.progress-fill {
+height: 100%;
+background: linear-gradient(90deg, #10b981, #059669);
+border-radius: 4px;
+transition: width 0.3s ease;
+}
+
+.question-container {
+margin-bottom: 40px;
+animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+from {
+opacity: 0;
+transform: translateY(10px);
+}
+to {
+opacity: 1;
+transform: translateY(0);
+}
+}
+
+.question-number {
+display: inline-block;
+background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+color: white;
+padding: 6px 16px;
+border-radius: 20px;
+font-weight: 600;
+font-size: 14px;
+margin-bottom: 20px;
+letter-spacing: 1px;
+box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+}
+
+.question-text {
+font-size: 22px;
+color: #1f2937;
+margin-bottom: 35px;
+line-height: 1.8;
+font-weight: 600;
+padding: 25px;
+background: linear-gradient(to right, #f0fdf4, #ffffff);
+border-left: 4px solid #10b981;
+border-radius: 12px;
+box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.options {
+display: flex;
+flex-direction: column;
+gap: 10px;
+}
+
+.option {
+padding: 14px 20px;
+border: 2px solid #e5e7eb;
+border-radius: 12px;
+cursor: pointer;
+transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+background: white;
+text-align: left;
+font-size: 15px;
+font-weight: 500;
+color: #4b5563;
+position: relative;
+overflow: hidden;
+display: flex;
+align-items: center;
+gap: 10px;
+}
+
+.option::before {
+content: '';
+width: 18px;
+height: 18px;
+border: 2px solid #d1d5db;
+border-radius: 50%;
+flex-shrink: 0;
+transition: all 0.3s;
+}
+
+.option::after {
+content: '';
+position: absolute;
+top: 0;
+left: -100%;
+width: 100%;
+height: 100%;
+background: linear-gradient(90deg, transparent, rgba(16, 185, 129, 0.08), transparent);
+transition: left 0.6s;
+}
+
+.option:hover::after {
+left: 100%;
+}
+
+.option:hover {
+border-color: #10b981;
+background: #f0fdf4;
+transform: translateX(4px);
+box-shadow: 0 4px 16px rgba(16, 185, 129, 0.2);
+}
+
+.option.selected {
+border-color: #10b981;
+background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+color: white;
+box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4);
+transform: translateX(4px);
+}
+
+.option.selected::before {
+border-color: white;
+background: white;
+box-shadow: inset 0 0 0 4px #10b981;
+}
+
+.nav-buttons {
+display: flex;
+gap: 15px;
+margin-top: 30px;
+}
+
+.btn {
+flex: 1;
+padding: 15px 30px;
+border: none;
+border-radius: 12px;
+font-size: 16px;
+cursor: pointer;
+transition: all 0.3s;
+font-weight: 500;
+}
+
+.btn-primary {
+background: #10b981;
+color: white;
+}
+
+.btn-primary:hover {
+background: #059669;
+transform: translateY(-2px);
+box-shadow: 0 10px 20px rgba(16, 185, 129, 0.3);
+}
+
+.btn-secondary {
+background: #e5e7eb;
+color: #666;
+}
+
+.btn-secondary:hover {
+background: #d1d5db;
+}
+
+.btn:disabled {
+opacity: 0.5;
+cursor: not-allowed;
+transform: none !important;
+}
+
+.result-container {
+display: none;
+}
+
+.result-container.active {
+display: block;
+}
+
+.radar-chart {
+max-width: 500px;
+margin: 30px auto;
+}
+
+.talent-scores {
+margin-top: 30px;
+}
+
+.talent-item {
+display: flex;
+align-items: center;
+margin-bottom: 12px;
+padding: 0;
+background: transparent;
+}
+
+.talent-name {
+min-width: 120px;
+font-size: 15px;
+font-weight: 500;
+color: #333;
+}
+
+.talent-bar-container {
+flex: 1;
+height: 28px;
+background: #e5e7eb;
+border-radius: 14px;
+overflow: hidden;
+position: relative;
+margin: 0 15px;
+}
+
+.talent-bar-fill {
+height: 100%;
+background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+border-radius: 14px;
+display: flex;
+align-items: center;
+justify-content: center;
+transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+position: relative;
+}
+
+.talent-score {
+color: white;
+font-size: 13px;
+font-weight: 600;
+}
+
+.talent-rating {
+min-width: 80px;
+text-align: right;
+font-size: 14px;
+font-weight: 500;
+color: #666;
+}
+
+.talent-level {
+min-width: 100px;
+text-align: right;
+}
+
+.level-badge {
+display: inline-block;
+padding: 4px 12px;
+border-radius: 12px;
+font-size: 13px;
+font-weight: 500;
+}
+
+.level-high {
+background: #d1fae5;
+color: #065f46;
+}
+
+.level-medium {
+background: #fef3c7;
+color: #92400e;
+}
+
+.level-low {
+background: #f3f4f6;
+color: #6b7280;
+}
+
+.summary-section {
+margin-top: 40px;
+padding: 25px;
+background: #f0fdf4;
+border-radius: 12px;
+border-left: 4px solid #10b981;
+}
+
+.summary-title {
+font-size: 18px;
+font-weight: bold;
+color: #059669;
+margin-bottom: 15px;
+}
+
+.talent-list {
+color: #555;
+line-height: 1.8;
+}
+
+.talent-description {
+margin-top: 40px;
+}
+
+.description-item {
+margin-bottom: 25px;
+padding: 20px;
+background: white;
+border-radius: 12px;
+border: 1px solid #e5e7eb;
+}
+
+.description-title {
+font-size: 16px;
+font-weight: bold;
+color: #059669;
+margin-bottom: 10px;
+}
+
+.description-text {
+color: #666;
+line-height: 1.8;
+}
+
+.restart-btn {
+width: 100%;
+margin-top: 30px;
+}
+
+.welcome-screen {
+text-align: center;
+}
+
+.welcome-icon {
+font-size: 80px;
+margin-bottom: 20px;
+}
+
+.welcome-title {
+font-size: 36px;
+color: #333;
+margin-bottom: 10px;
+}
+
+.welcome-subtitle {
+color: #059669;
+font-size: 16px;
+letter-spacing: 3px;
+margin-bottom: 30px;
+}
+
+.feature-box {
+background: #f0fdf4;
+padding: 20px;
+border-radius: 12px;
+margin: 15px 0;
+}
+
+.feature-icon {
+font-size: 40px;
+margin-bottom: 10px;
+}
+
+.feature-title {
+font-weight: bold;
+color: #059669;
+margin-bottom: 5px;
+}
+
+.test-info {
+background: linear-gradient(135deg, #10b981, #059669);
+color: white;
+padding: 30px;
+border-radius: 16px;
+margin: 30px 0;
+}
+
+.test-info h3 {
+margin-bottom: 10px;
+}
+
+.test-info p {
+font-size: 32px;
+font-weight: bold;
+}
+
+.disclaimer {
+color: #999;
+font-size: 12px;
+text-align: center;
+margin-top: 20px;
+}
+
+@media (max-width: 768px) {
+.container {
+padding: 20px;
+}
+
+h1 {
+font-size: 24px;
+}
+
+.talent-name {
+width: 100px;
+font-size: 14px;
+}
+
+.talent-level {
+width: 80px;
+font-size: 12px;
+}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<!-- Continue Test Prompt -->
+<div id="continuePrompt" style="display: none; text-align: center; padding: 20px; background: #fffbeb; border-radius: 12px; margin-bottom: 20px; border-left: 4px solid #f59e0b;">
+<p style="color: #92400e; font-weight: 600; margin-bottom: 10px;">检测到未完成的测试</p>
+<p style="color: #78350f; font-size: 14px; margin-bottom: 15px;">你上次答到第 <span id="lastProgress">0</span> 题</p>
+<div style="display: flex; gap: 10px; justify-content: center;">
+<button class="btn btn-primary" onclick="TalentAssessment.continueTest()" style="flex: 1; max-width: 150px;">继续测试</button>
+<button class="btn btn-secondary" onclick="TalentAssessment.startNewTest()" style="flex: 1; max-width: 150px;">重新开始</button>
+</div>
+</div>
+
+<!-- Welcome Screen -->
+<div id="welcomeScreen">
+<div class="welcome-screen">
+<div class="welcome-icon">🌱</div>
+<h1 class="welcome-title">多元智能天赋测评</h1>
+<p class="welcome-subtitle">MULTIPLE INTELLIGENCES ASSESSMENT</p>
+
+<div class="intro">
+基于加德纳多元智能理论<br>
+科学评估你在<strong>10个核心领域</strong>的天赋潜能<br>
+发现独一无二的你，<strong>找到你的擅长点</strong>
+</div>
+
+<div style="display: flex; gap: 15px; margin: 30px 0;">
+<div class="feature-box" style="flex: 1;">
+<div class="feature-icon">📊</div>
+<div class="feature-title">科学评估</div>
+<div style="color: #666; font-size: 14px;">基于心理学理论</div>
+</div>
+<div class="feature-box" style="flex: 1;">
+<div class="feature-icon">💎</div>
+<div class="feature-title">个性化报告</div>
+<div style="color: #666; font-size: 14px;">深度解析你的天赋</div>
+</div>
+</div>
+
+<div class="test-info">
+<h3>测试维度：</h3>
+<p>10 大智能</p>
+<h3 style="margin-top: 20px;">题目数量：</h3>
+<p>45 题</p>
+</div>
+
+<button class="btn btn-primary" onclick="TalentAssessment.startTest()" style="width: 100%; padding: 18px; font-size: 18px;">
+开始探索我的天赋 →
+</button>
+
+<div class="disclaimer">
+建议在安静环境中完成，凭第一直觉作答效果最佳<br>
+测试结果仅供参考，不构成职业或人生建议
+</div>
+</div>
+</div>
+
+<!-- Question Screen -->
+<div id="questionScreen" style="display: none;">
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+<div style="font-size: 14px; color: #666;">答题进度</div>
+<div style="font-size: 14px; font-weight: 600; color: #059669;" id="progressText">0 / 45 (0%)</div>
+</div>
+<div class="progress-bar">
+<div class="progress-fill" id="progressBar"></div>
+</div>
+
+<div class="question-container">
+<div class="question-number" id="questionNumber"></div>
+<div class="question-text" id="questionText"></div>
+<div class="options" id="optionsContainer"></div>
+</div>
+
+<div class="nav-buttons">
+<button class="btn btn-secondary" id="prevBtn" onclick="TalentAssessment.previousQuestion()">上一题</button>
+<button class="btn btn-primary" id="nextBtn" onclick="TalentAssessment.nextQuestion()">下一题</button>
+</div>
+</div>
+
+<!-- Result Screen -->
+<div id="resultScreen" class="result-container">
+<h1>你的天赋图谱</h1>
+<p class="subtitle">TALENT PROFILE</p>
+
+<div class="summary-section">
+<div class="summary-title">核心发现</div>
+<div class="talent-list" id="talentSummary"></div>
+</div>
+
+<div class="radar-chart">
+<canvas id="radarChart"></canvas>
+</div>
+
+<div class="talent-scores" id="talentScores"></div>
+
+<div class="talent-description" id="talentDescription"></div>
+
+<div style="display: flex; gap: 15px; margin-top: 30px;">
+<button class="btn btn-primary" onclick="TalentAssessment.downloadResult()" style="flex: 1;">
+💾 保存为图片
+</button>
+<button class="btn btn-secondary" onclick="TalentAssessment.restartTest()" style="flex: 1;">
+🔄 重新测试
+</button>
+</div>
+</div>
+</div>
+
+<script>
+// 天赋测评系统 - 完整重构版本
+(function() {
+'use strict';
+
+// 常量定义
+const CONFIG = {
+TOTAL_QUESTIONS: 45,
+MIN_SCORE: 1,
+MAX_SCORE: 5,
+MAX_DIMENSION_SCORE: 25,
+STORAGE_KEY_PROGRESS: 'talentAssessment_progress',
+STORAGE_KEY_ANSWERS: 'talentAssessment_answers',
+STORAGE_KEY_RESULTS: 'talentAssessment_results'
+};
+
+const RATING_THRESHOLDS = {
+EXCELLENT: 20,
+VERY_GOOD: 17,
+GOOD: 14,
+AVERAGE: 11
+};
+
+// 题目数据
+const questions = [
+{ text: "写作时，我很少为找不到合适的词汇而发愁", dimension: "A" },
+{ text: "我喜欢拆解问题，找出其中的逻辑漏洞", dimension: "B" },
+{ text: "朋友说我很会察言观色，总能读懂他们的情绪", dimension: "E" },
+{ text: "拿到平面图纸，我能立刻在脑中构建出立体画面", dimension: "C" },
+{ text: "我喜欢用身体动作来表达想法，而不只是说话", dimension: "F" },
+{ text: "听到一首歌，我常常能哼出它的旋律走向", dimension: "G" },
+{ text: "我经常独处反思，思考自己真正想要什么", dimension: "D" },
+{ text: "创造新事物的过程让我感到兴奋", dimension: "I" },
+{ text: "我能一眼看出一幅画的配色是否和谐", dimension: "J" },
+{ text: "在野外，我能轻松辨认出不同的植物和动物", dimension: "H" },
+{ text: "向别人解释复杂的概念时，我总能找到简单的表达方式", dimension: "A" },
+{ text: "我倾向于用数据和事实说话，而不是凭感觉判断", dimension: "B" },
+{ text: "即使在陌生城市，我也能凭方向感找到路", dimension: "C" },
+{ text: "我清楚地知道哪些场景会触发我的情绪反应", dimension: "D" },
+{ text: "调解朋友之间的矛盾，我常常能找到双方都能接受的方案", dimension: "E" },
+{ text: "学习新的舞蹈动作或运动技巧对我来说很轻松", dimension: "F" },
+{ text: "我能听出歌曲中某个音符是否走调", dimension: "G" },
+{ text: "观察大自然的变化（云朵、季节、潮汐）让我着迷", dimension: "H" },
+{ text: "别人觉得不可能的想法，我反而觉得值得一试", dimension: "I" },
+{ text: "布置房间时，我很在意物品摆放的美感", dimension: "J" },
+{ text: "我享受演讲或辩论，并且通常能说服听众", dimension: "A" },
+{ text: "看到数据图表，我能快速抓住其中的关键信息", dimension: "B" },
+{ text: "在脑海中，我能从不同角度旋转和观察一个物体", dimension: "C" },
+{ text: "做决定前，我会花时间问自己：这真的是我想要的吗", dimension: "D" },
+{ text: "初次见面，我也能很快和陌生人建立连接", dimension: "E" },
+{ text: "组装家具或修理东西时，我的手很灵活", dimension: "F" },
+{ text: "我能轻松分辨出不同乐器的声音", dimension: "G" },
+{ text: "我喜欢照顾植物，观察它们的生长变化", dimension: "H" },
+{ text: "传统方法解决不了的问题，我能想出新办法", dimension: "I" },
+{ text: "看到不协调的色彩搭配，我会感到不舒服", dimension: "J" },
+{ text: "学习外语时，我能很快掌握语法规则和表达方式", dimension: "A" },
+{ text: "我喜欢推理游戏，享受找出答案的过程", dimension: "B" },
+{ text: "我能准确回忆起某个地方的空间布局", dimension: "C" },
+{ text: "我会定期回顾自己的行为，思考哪里可以改进", dimension: "D" },
+{ text: "我能敏锐察觉到团队氛围的微妙变化", dimension: "E" },
+{ text: "需要精准手眼协调的任务（如穿针引线）难不倒我", dimension: "F" },
+{ text: "我可以轻松跟上音乐的节拍和韵律", dimension: "G" },
+{ text: "看到动物的行为，我常能理解它们想表达什么", dimension: "H" },
+{ text: "我经常能将不相关的想法联系起来，产生新创意", dimension: "I" },
+{ text: "我对艺术作品中的情感表达特别敏感", dimension: "J" },
+{ text: "我能用生动的语言把故事讲得引人入胜", dimension: "A" },
+{ text: "解数学题时，我能快速找到解题思路", dimension: "B" },
+{ text: "看电影时，我会特别留意画面的构图和视觉美感", dimension: "J" },
+{ text: "我擅长通过肢体语言和面部表情传达情感", dimension: "F" },
+{ text: "头脑风暴时，我的想法总是源源不断", dimension: "I" }
+];
+
+const dimensions = {
+A: { name: "语言智能", shortName: "语言", tag: "Linguistic" },
+B: { name: "逻辑-数学智能", shortName: "逻辑", tag: "Logical" },
+C: { name: "空间智能", shortName: "空间", tag: "Spatial" },
+D: { name: "内省智能", shortName: "内省", tag: "Intrapersonal" },
+E: { name: "人际智能", shortName: "人际", tag: "Interpersonal" },
+F: { name: "身体-动觉智能", shortName: "动觉", tag: "Kinesthetic" },
+G: { name: "音乐智能", shortName: "音乐", tag: "Musical" },
+H: { name: "自然智能", shortName: "自然", tag: "Naturalist" },
+I: { name: "创造智能", shortName: "创造", tag: "Creative" },
+J: { name: "美学智能", shortName: "美学", tag: "Aesthetic" }
+};
+
+const dimensionDescriptions = {
+A: {
+high: "你拥有卓越的语言天赋，这是一种极其宝贵的能力。你不仅能用精准的词汇表达复杂的想法，还能通过语言的节奏和韵律感染他人。你的文字具有说服力，能够在不同场合调整表达风格，无论是正式的商务场合还是轻松的社交环境。这种天赋让你在需要沟通、表达和影响他人的领域中如鱼得水。你可能会发现自己在写作时思如泉涌，在演讲时充满自信，在辩论中逻辑清晰。这种能力的背后，是你对语言结构的敏锐感知和对词汇细微差别的把握。",
+strength: "精准的语言表达、优秀的写作能力、出色的演讲技巧、快速学习外语的能力",
+development: "可以通过阅读经典文学作品、练习不同文体的写作、参加演讲俱乐部、学习修辞技巧来进一步提升。尝试写作日记、博客或参与辩论活动，都能帮助你发挥这一天赋。",
+careers: "作家、记者、编辑、教师、演说家、律师、翻译、文案策划、主持人、培训师"
+},
+B: {
+high: "你的逻辑思维能力超群，这让你在分析和解决复杂问题时拥有独特优势。你能够快速识别问题的本质，将复杂的情况分解为可管理的部分，并找出其中的规律和联系。数字和抽象概念对你来说不是障碍，而是帮助你理解世界的工具。你享受推理的过程，喜欢用数据和事实说话，而不是凭直觉判断。这种系统化的思考方式让你在需要严谨分析的领域表现出色。你可能会发现自己特别擅长发现矛盾、优化流程、建立模型和预测趋势。",
+strength: "强大的分析能力、数学思维、问题解决能力、逻辑推理、系统化思考",
+development: "可以通过学习编程、研究数学问题、玩策略游戏、练习逻辑谜题来强化。参与数据分析项目、学习统计学或参加编程马拉松都是很好的发展方向。",
+careers: "数据科学家、软件工程师、金融分析师、科学研究员、系统架构师、精算师、策略顾问、AI研究员"
+},
+C: {
+high: "你拥有出众的空间想象力，能够在脑海中构建、旋转和操作三维图像。这种能力让你能够从平面图纸中看到立体建筑，在脑海中预演空间布局，甚至能够想象从不同角度观察物体的样子。你对视觉信息特别敏感，能够快速理解地图、图表和示意图。这种天赋不仅体现在艺术创作上，也体现在对空间关系的理解和导航能力上。你可能发现自己在需要空间规划、视觉设计或三维思考的任务中表现突出。",
+strength: "三维想象能力、视觉记忆力、空间定位能力、图形理解能力、设计思维",
+development: "可以通过练习绘画、学习3D建模软件、玩空间谜题游戏、研究建筑设计来提升。尝试摄影、雕塑或参与建筑项目都能帮助发展这一能力。",
+careers: "建筑师、室内设计师、工业设计师、3D艺术家、游戏设计师、飞行员、外科医生、机械工程师"
+},
+D: {
+high: "你对自己有着深刻而清晰的认知，这是一种难得的智慧。你能够准确识别自己的情绪、动机和价值观，并在做决定时以此为指引。你习惯于自我反思，会定期审视自己的行为和想法，思考如何改进和成长。这种自我觉察能力让你能够有效管理情绪，在压力下保持冷静，并持续朝着自己的目标前进。你清楚自己的优势和局限，能够做出符合自己本质的选择。这种内在的智慧也让你能够更好地理解他人的内心世界。",
+strength: "自我认知能力、情绪管理能力、目标设定能力、自我激励、深度思考能力",
+development: "可以通过冥想练习、写反思日记、学习心理学知识、参加个人成长工作坊来深化。探索哲学、进行独处思考或寻求专业教练指导都很有帮助。",
+careers: "心理咨询师、生涯规划师、教练、哲学研究者、作家、独立创业者、冥想导师、人生导师"
+},
+E: {
+high: "你拥有敏锐的人际洞察力，能够准确读懂他人的情绪、需求和动机。你擅长与不同性格的人建立连接，能够在团队中营造积极的氛围，并在冲突中找到各方都能接受的解决方案。你的共情能力让人们愿意向你敞开心扉，你的影响力能够激励他人采取行动。无论是一对一的交流还是领导团队，你都能游刃有余。这种天赋让你成为天生的关系建立者和团队协调者。你可能发现自己在需要协作、领导或服务他人的环境中特别有成就感。",
+strength: "情商高、沟通协调能力、团队领导力、冲突解决能力、影响力、共情能力",
+development: "可以通过学习心理学、参加团队建设活动、练习积极倾听、参与志愿服务来提升。尝试担任团队领导角色或学习谈判技巧都很有价值。",
+careers: "团队管理者、人力资源、销售经理、公关专家、社会工作者、客户成功经理、培训师、政治家"
+},
+F: {
+high: "你拥有卓越的身体智能，手眼协调能力和精细动作控制能力都很出色。你的身体仿佛是你思想的精确延伸，能够执行复杂而精细的动作。你可能发现自己在需要精准操作的任务中表现突出，比如手工制作、运动技能或使用工具。你通过身体动作学习和表达的能力很强，能够快速掌握新的动作技巧。这种天赋不仅体现在运动领域，也体现在需要精细手工操作的专业中。你的触觉敏感度和空间感知能力让你在动手实践中展现优势。",
+strength: "精细动作控制、手眼协调、身体平衡能力、动作学习能力、触觉敏感度",
+development: "可以通过练习体育运动、学习乐器演奏、参加舞蹈课程、从事手工艺创作来发展。尝试瑜伽、武术或精密机械操作都能帮助提升这一能力。",
+careers: "外科医生、运动员、舞蹈家、工匠、雕塑家、理疗师、珠宝设计师、飞行员、厨师"
+},
+G: {
+high: "你对音乐有着天生的敏感性和理解力，能够感知音高、节奏、旋律和和声的细微变化。你可能能够轻松跟上音乐的节拍，分辨不同乐器的音色，甚至在脑海中构思音乐。音乐不仅是你的爱好，更是你感知和表达情感的独特方式。你对声音的质感、音乐的结构有着直觉般的理解。这种天赋让你在音乐创作、演奏或欣赏中能够达到更深的层次。你可能发现自己能够通过音乐传达语言难以表达的情感和意境。",
+strength: "音高辨识能力、节奏感、音乐记忆力、旋律创作能力、情感表达能力",
+development: "可以通过学习乐器、练习视唱练耳、研究音乐理论、参与合唱或乐团来提升。尝试音乐创作、学习音乐制作软件或参加音乐工作坊都很有帮助。",
+careers: "音乐家、作曲家、编曲师、音乐制作人、歌手、音乐教师、音乐治疗师、录音师、DJ"
+},
+H: {
+high: "你对自然世界有着深刻的理解和强烈的连接感。你能够敏锐观察生物的行为模式，识别不同的植物和动物，理解生态系统的复杂关系。你可能对自然界的变化特别敏感，能够从环境中读取信息。这种天赋让你在户外环境中感到自在和充满活力。你可能发现自己喜欢照顾植物或动物，对环境保护充满热情，或者对生物学和地球科学特别感兴趣。你对生命的尊重和对自然规律的理解是这一天赋的核心。",
+strength: "生物识别能力、环境观察力、模式识别、生态系统思维、对自然的敏感度",
+development: "可以通过户外探索、学习生物学知识、参与环保项目、养植物或宠物来发展。尝试观鸟、远足、园艺或参加自然保护志愿活动都很有价值。",
+careers: "生态学家、环境科学家、兽医、园艺师、海洋生物学家、动物行为学家、环保顾问、博物馆策展人"
+},
+I: {
+high: "你拥有非凡的创造力和创新思维，能够突破常规框架，产生新颖独特的想法。你不满足于既有的解决方案，总是在寻找更好的方法和新的可能性。你能够将看似不相关的概念联系起来，创造出令人惊喜的组合。这种天赋让你在需要创新和突破的环境中表现出色。你可能发现自己在头脑风暴中想法源源不断，在面对未知挑战时充满兴奋。你的思维不受传统限制，这让你能够看到别人看不到的机会和解决方案。",
+strength: "创新思维、想象力、灵活应变能力、跨界整合能力、打破常规的勇气",
+development: "可以通过练习头脑风暴、学习设计思维、接触不同领域知识、参与创新项目来提升。尝试艺术创作、参加黑客马拉松或阅读跨学科书籍都很有帮助。",
+careers: "创意总监、产品经理、创新顾问、艺术家、发明家、创业者、设计师、广告策划、游戏设计师"
+},
+J: {
+high: "你拥有敏锐的审美能力和艺术鉴赏力，能够识别和创造美的事物。你对色彩、形状、比例和构图有着天生的直觉，能够快速判断视觉元素是否和谐。不协调的设计会让你感到不舒服，而精美的艺术作品能深深打动你。这种天赋不仅体现在视觉艺术上，也体现在对整体美感的追求中，包括环境布置、服装搭配等方面。你可能发现自己特别关注事物的外观和呈现方式，能够通过视觉元素传达情感和氛围。你的审美判断往往准确而细腻。",
+strength: "视觉审美能力、色彩感知、设计直觉、艺术鉴赏力、美学判断力",
+development: "可以通过参观艺术展览、学习设计原理、练习绘画或摄影、研究艺术史来提升。尝试室内装饰、时尚搭配或参加艺术工作坊都能帮助发展这一能力。",
+careers: "平面设计师、UI/UX设计师、艺术总监、摄影师、时尚设计师、美术指导、艺术策展人、造型师"
+}
+};
+
+// 状态管理
+let state = {
+currentQuestion: 0,
+answers: new Array(CONFIG.TOTAL_QUESTIONS).fill(null),
+chartInstance: null,
+isProcessing: false
+};
+
+// 工具函数
+function debounce(func, delay) {
+let timeoutId;
+return function(...args) {
+clearTimeout(timeoutId);
+timeoutId = setTimeout(() => func.apply(this, args), delay);
+};
+}
+
+function validateScore(score) {
+return typeof score === 'number' && score >= CONFIG.MIN_SCORE && score <= CONFIG.MAX_SCORE;
+}
+
+function validateQuestionIndex(index) {
+return typeof index === 'number' && index >= 0 && index < CONFIG.TOTAL_QUESTIONS;
+}
+
+function handleError(error, message) {
+console.error(message, error);
+}
+
+// LocalStorage 操作
+function saveProgress() {
+try {
+localStorage.setItem(CONFIG.STORAGE_KEY_PROGRESS, state.currentQuestion);
+localStorage.setItem(CONFIG.STORAGE_KEY_ANSWERS, JSON.stringify(state.answers));
+} catch (error) {
+handleError(error, '保存进度失败');
+}
+}
+
+function loadProgress() {
+try {
+const savedProgress = localStorage.getItem(CONFIG.STORAGE_KEY_PROGRESS);
+const savedAnswers = localStorage.getItem(CONFIG.STORAGE_KEY_ANSWERS);
+if (savedProgress !== null && savedAnswers !== null) {
+return {
+currentQuestion: parseInt(savedProgress, 10),
+answers: JSON.parse(savedAnswers)
+};
+}
+} catch (error) {
+handleError(error, '加载进度失败');
+}
+return null;
+}
+
+function clearProgress() {
+try {
+localStorage.removeItem(CONFIG.STORAGE_KEY_PROGRESS);
+localStorage.removeItem(CONFIG.STORAGE_KEY_ANSWERS);
+} catch (error) {
+handleError(error, '清除进度失败');
+}
+}
+
+function saveResults(scores) {
+try {
+localStorage.setItem(CONFIG.STORAGE_KEY_RESULTS, JSON.stringify({
+scores: scores,
+timestamp: Date.now()
+}));
+} catch (error) {
+handleError(error, '保存结果失败');
+}
+}
+
+// UI 操作函数
+function getElement(id) {
+return document.getElementById(id);
+}
+
+function showScreen(screenId) {
+const screens = ['welcomeScreen', 'questionScreen', 'resultScreen'];
+screens.forEach(id => {
+const screen = getElement(id);
+if (screen) {
+screen.style.display = id === screenId ? 'block' : 'none';
+}
+});
+if (screenId === 'resultScreen') {
+const resultScreen = getElement('resultScreen');
+if (resultScreen) {
+resultScreen.classList.add('active');
+}
+}
+}
+
+function updateProgress() {
+const progressBar = getElement('progressBar');
+const progressText = getElement('progressText');
+const answeredCount = state.answers.filter(a => a !== null).length;
+const percentage = Math.min(100, (answeredCount / CONFIG.TOTAL_QUESTIONS) * 100);
+if (progressBar) {
+progressBar.style.width = percentage + '%';
+}
+if (progressText) {
+progressText.textContent = answeredCount + ' / ' + CONFIG.TOTAL_QUESTIONS + ' (' + Math.round(percentage) + '%)';
+}
+}
+
+function updateButtons() {
+const prevBtn = getElement('prevBtn');
+const nextBtn = getElement('nextBtn');
+if (prevBtn) {
+prevBtn.disabled = state.currentQuestion === 0;
+}
+if (nextBtn) {
+const isLastQuestion = state.currentQuestion === CONFIG.TOTAL_QUESTIONS - 1;
+nextBtn.textContent = isLastQuestion ? '查看结果' : '下一题';
+nextBtn.disabled = state.answers[state.currentQuestion] === null;
+}
+}
+
+// 核心功能函数
+function showQuestion(index) {
+if (!validateQuestionIndex(index)) return;
+state.currentQuestion = index;
+const question = questions[index];
+const questionNumber = getElement('questionNumber');
+const questionText = getElement('questionText');
+const optionsContainer = getElement('optionsContainer');
+if (questionNumber) {
+questionNumber.textContent = (index + 1) + ' / ' + CONFIG.TOTAL_QUESTIONS;
+}
+if (questionText) {
+questionText.textContent = question.text;
+}
+if (optionsContainer) {
+const options = ['非常符合', '很符合', '部分符合', '不太符合', '完全不符合'];
+const scores = [5, 4, 3, 2, 1];
+optionsContainer.innerHTML = options.map((opt, i) => {
+const isSelected = state.answers[index] === scores[i];
+return '<div class="option ' + (isSelected ? 'selected' : '') + '" data-score="' + scores[i] + '">' + opt + '</div>';
+}).join('');
+optionsContainer.onclick = function(e) {
+if (e.target.classList.contains('option')) {
+const score = parseInt(e.target.dataset.score, 10);
+selectOption(score);
+}
+};
+}
+updateProgress();
+updateButtons();
+saveProgress();
+}
+
+const selectOption = debounce(function(score) {
+if (state.isProcessing) return;
+if (!validateScore(score)) return;
+state.isProcessing = true;
+state.answers[state.currentQuestion] = score;
+showQuestion(state.currentQuestion);
+setTimeout(function() {
+state.isProcessing = false;
+}, 100);
+}, 100);
+
+function getRating(score) {
+if (score >= RATING_THRESHOLDS.EXCELLENT) return '非常擅长';
+if (score >= RATING_THRESHOLDS.VERY_GOOD) return '很擅长';
+if (score >= RATING_THRESHOLDS.GOOD) return '有些擅长';
+if (score >= RATING_THRESHOLDS.AVERAGE) return '一般水平';
+return '不太擅长';
+}
+
+function calculateScores() {
+const scores = {};
+Object.keys(dimensions).forEach(function(dim) {
+scores[dim] = 0;
+});
+questions.forEach(function(q, i) {
+const answer = state.answers[i];
+if (validateScore(answer)) {
+scores[q.dimension] += answer;
+}
+});
+return scores;
+}
+
+function drawRadarChart(scores) {
+if (state.chartInstance) {
+state.chartInstance.destroy();
+state.chartInstance = null;
+}
+if (typeof Chart === 'undefined') {
+console.error('Chart.js 未加载');
+return;
+}
+const canvas = getElement('radarChart');
+if (!canvas) return;
+try {
+const ctx = canvas.getContext('2d');
+const labels = Object.keys(dimensions).map(function(dim) {
+return dimensions[dim].shortName;
+});
+const data = Object.values(scores);
+state.chartInstance = new Chart(ctx, {
+type: 'radar',
+data: {
+labels: labels,
+datasets: [{
+label: '天赋能力',
+data: data,
+backgroundColor: 'rgba(16, 185, 129, 0.2)',
+borderColor: 'rgba(16, 185, 129, 1)',
+borderWidth: 2,
+pointBackgroundColor: 'rgba(16, 185, 129, 1)',
+pointBorderColor: '#fff',
+pointHoverBackgroundColor: '#fff',
+pointHoverBorderColor: 'rgba(16, 185, 129, 1)'
+}]
+},
+options: {
+scales: {
+r: {
+beginAtZero: true,
+max: CONFIG.MAX_DIMENSION_SCORE,
+ticks: { stepSize: 5, font: { size: 12 } },
+pointLabels: { font: { size: 13, weight: '500' } }
+}
+},
+plugins: { legend: { display: false } },
+responsive: true,
+maintainAspectRatio: true
+}
+});
+} catch (error) {
+handleError(error, '绘制雷达图失败');
+}
+}
+
+function showResults() {
+showScreen('resultScreen');
+const scores = calculateScores();
+const sortedScores = Object.entries(scores).sort(function(a, b) { return b[1] - a[1]; });
+saveResults(scores);
+
+const top3 = sortedScores.slice(0, 3);
+const summaryHTML = '<p>你的优势智能：<strong>' + top3.map(function(item) {
+return dimensions[item[0]].shortName;
+}).join('、') + '</strong></p><p style="margin-top: 10px; color: #666; font-size: 14px;">这些是你最突出的天赋领域，在这些方面你拥有天然的优势</p>';
+const talentSummary = getElement('talentSummary');
+if (talentSummary) {
+talentSummary.innerHTML = summaryHTML;
+}
+
+const scoresHTML = sortedScores.map(function(item) {
+const dim = item[0];
+const score = item[1];
+const percentage = (score / CONFIG.MAX_DIMENSION_SCORE) * 100;
+const rating = getRating(score);
+return '<div class="talent-item"><div class="talent-name">' + dimensions[dim].shortName + ':</div><div class="talent-bar-container"><div class="talent-bar-fill" style="width: ' + percentage + '%"><span class="talent-score">' + score + '分</span></div></div><div class="talent-rating">' + rating + '</div></div>';
+}).join('');
+const talentScores = getElement('talentScores');
+if (talentScores) {
+talentScores.innerHTML = scoresHTML;
+}
+
+// 生成详细描述
+const descriptionsHTML = sortedScores.map(function(item, index) {
+const dim = item[0];
+const score = item[1];
+const desc = dimensionDescriptions[dim];
+const rankBadge = index < 3 ? '<span style="background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 4px 10px; border-radius: 12px; font-size: 12px; margin-left: 8px;">优势项 TOP ' + (index + 1) + '</span>' : '';
+return '<div class="description-item"><div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;"><div style="display: flex; align-items: center;"><div class="description-title">' + dimensions[dim].name + '</div>' + rankBadge + '</div><div style="background: #f0fdf4; padding: 6px 14px; border-radius: 12px; font-size: 14px; color: #059669; font-weight: 600;">' + score + ' 分</div></div><div class="description-text" style="margin-bottom: 16px; line-height: 1.9;">' + desc.high + '</div><div style="background: #f9fafb; padding: 14px 16px; border-radius: 10px; margin-bottom: 12px;"><div style="font-weight: 600; color: #059669; margin-bottom: 8px; font-size: 14px;">💪 核心优势</div><div style="color: #666; font-size: 14px; line-height: 1.7;">' + desc.strength + '</div></div><div style="background: #fffbeb; padding: 14px 16px; border-radius: 10px; margin-bottom: 12px; border-left: 3px solid #fbbf24;"><div style="font-weight: 600; color: #d97706; margin-bottom: 8px; font-size: 14px;">🚀 发展建议</div><div style="color: #666; font-size: 14px; line-height: 1.7;">' + desc.development + '</div></div><div style="background: #f0f9ff; padding: 14px 16px; border-radius: 10px; border-left: 3px solid #0ea5e9;"><div style="font-weight: 600; color: #0284c7; margin-bottom: 8px; font-size: 14px;">💼 适合职业</div><div style="color: #666; font-size: 14px; line-height: 1.7;">' + desc.careers + '</div></div></div>';
+}).join('');
+const talentDescription = getElement('talentDescription');
+if (talentDescription) {
+talentDescription.innerHTML = '<div class="summary-section" style="margin-top: 40px;"><div class="summary-title">天赋优势分析</div><p style="color: #666; font-size: 14px; margin-top: 10px; line-height: 1.8;">根据你的答题情况，我们对你的十大智能进行了深度分析。以下是针对每个天赋维度的详细解读，包括核心优势、发展建议和职业方向。</p><div style="margin-top: 25px;">' + descriptionsHTML + '</div></div>';
+}
+
+drawRadarChart(scores);
+}
+
+// 导出图片功能
+function downloadResult() {
+if (typeof html2canvas === 'undefined') {
+alert('图片生成功能正在加载，请稍后再试');
+return;
+}
+try {
+const resultScreen = getElement('resultScreen');
+if (!resultScreen) {
+throw new Error('Result screen not found');
+}
+const button = event.target;
+const originalText = button.textContent;
+button.textContent = '生成中...';
+button.disabled = true;
+html2canvas(resultScreen, {
+backgroundColor: '#ffffff',
+scale: 2,
+logging: false
+}).then(function(canvas) {
+button.textContent = originalText;
+button.disabled = false;
+const link = document.createElement('a');
+link.download = '天赋测评结果_' + new Date().getTime() + '.png';
+link.href = canvas.toDataURL('image/png');
+link.click();
+}).catch(function(error) {
+button.textContent = originalText;
+button.disabled = false;
+handleError(error, '生成图片失败');
+alert('生成图片失败，请尝试截图保存');
+});
+} catch (error) {
+handleError(error, '生成图片失败');
+alert('生成图片失败，请尝试截图保存');
+}
+}
+
+// 主要流程控制函数
+function checkSavedProgress() {
+const saved = loadProgress();
+if (saved && saved.answers.some(function(a) { return a !== null; })) {
+const continuePrompt = getElement('continuePrompt');
+const lastProgress = getElement('lastProgress');
+if (continuePrompt && lastProgress) {
+const answeredCount = saved.answers.filter(function(a) { return a !== null; }).length;
+lastProgress.textContent = answeredCount;
+continuePrompt.style.display = 'block';
+}
+}
+}
+
+function startTest() {
+clearProgress();
+state.currentQuestion = 0;
+state.answers = new Array(CONFIG.TOTAL_QUESTIONS).fill(null);
+showScreen('questionScreen');
+showQuestion(0);
+}
+
+function startNewTest() {
+const continuePrompt = getElement('continuePrompt');
+if (continuePrompt) {
+continuePrompt.style.display = 'none';
+}
+startTest();
+}
+
+function continueTest() {
+const saved = loadProgress();
+if (saved) {
+state.currentQuestion = saved.currentQuestion;
+state.answers = saved.answers;
+const continuePrompt = getElement('continuePrompt');
+if (continuePrompt) {
+continuePrompt.style.display = 'none';
+}
+showScreen('questionScreen');
+showQuestion(state.currentQuestion);
+} else {
+startTest();
+}
+}
+
+function previousQuestion() {
+if (state.currentQuestion > 0) {
+showQuestion(state.currentQuestion - 1);
+}
+}
+
+function nextQuestion() {
+if (state.answers[state.currentQuestion] === null) return;
+if (state.currentQuestion < CONFIG.TOTAL_QUESTIONS - 1) {
+showQuestion(state.currentQuestion + 1);
+} else {
+clearProgress();
+showResults();
+}
+}
+
+function restartTest() {
+clearProgress();
+state.currentQuestion = 0;
+state.answers = new Array(CONFIG.TOTAL_QUESTIONS).fill(null);
+const resultScreen = getElement('resultScreen');
+if (resultScreen) {
+resultScreen.classList.remove('active');
+}
+showScreen('welcomeScreen');
+checkSavedProgress();
+}
+
+// 初始化
+function init() {
+checkSavedProgress();
+window.addEventListener('error', function(event) {
+handleError(event.error, '页面错误');
+});
+}
+
+// 导出公共API
+window.TalentAssessment = {
+startTest: startTest,
+startNewTest: startNewTest,
+continueTest: continueTest,
+previousQuestion: previousQuestion,
+nextQuestion: nextQuestion,
+restartTest: restartTest,
+downloadResult: downloadResult
+};
+
+// 页面加载完成后初始化
+if (document.readyState === 'loading') {
+document.addEventListener('DOMContentLoaded', init);
+} else {
+init();
+}
+
+})();
+</script>
+</body>
+</html>
+
